@@ -29,7 +29,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 @media(prefers-reduced-motion:reduce){#logo{animation:none;opacity:1}}
 h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 </head>
 <body>
 <canvas id="sky" role="img" aria-label="ASCII art animation of golden fireworks over a city and an illuminated suspension bridge at night"></canvas>
@@ -656,8 +656,6 @@ const MID = {"H": "#...# #...# #...# ##### #...# #...# #...#", "A": ".###. #...#
 const SMALL = {"W": "#...# #...# #.#.# #.#.# .#.#.", "I": "### .#. .#. .#. ###", "S": ".#### #.... .###. ....# ####.", "H": "#...# #...# ##### #...# #...#", "E": "##### #.... ####. #.... #####", "Y": "#...# .#.#. ..#.. ..#.. ..#..", "O": ".###. #...# #...# #...# .###.", "U": "#...# #...# #...# #...# .###.", "A": ".###. #...# ##### #...# #...#", " ": "... ... ... ... ..."};
 const SYMBOL = [["M124.50,163.57 C99.51,113.40 43.49,95.19 0.00,123.12 C18.76,171.28 74.79,189.48 124.50,163.57 Z", "#FFFFFF"], ["M141.67,139.94 C150.95,84.65 116.33,37.00 64.73,34.03 C51.60,84.02 86.23,131.68 141.67,139.94 Z", "#8FB0EA"], ["M169.46,130.91 C209.46,91.64 209.46,32.73 169.46,0.00 C129.46,32.73 129.46,91.64 169.46,130.91 Z", "#F2A93B"], ["M197.25,139.94 C252.69,131.68 287.32,84.02 274.19,34.03 C222.60,37.00 187.97,84.65 197.25,139.94 Z", "#8FB0EA"], ["M214.42,163.57 C264.13,189.48 320.16,171.28 338.92,123.12 C295.44,95.19 239.41,113.40 214.42,163.57 Z", "#FFFFFF"], ["M191.28,178.18 A21.82,21.82 0 1 1 147.64,178.18 A21.82,21.82 0 1 1 191.28,178.18 Z", "#FFFFFF"]];
 const WISH_IN = 9.4, WISH_OUT = 18.6; // seconds into the show
-const brand = document.getElementById('brand');
-const showBrand = t => { brand.style.opacity = 1 - Math.max(0, Math.min(1, (t - WISH_IN - .5) / 1.3, (WISH_OUT + 1.3 - t) / 1.3)); };
 const asciiWish = { wish: { value: null }, wishAt: { value: new THREE.Vector4() }, uShow: { value: 0 } };
 const WHITE = [255, 255, 255], CREAM = [214, 196, 160], GOLDEN = [242, 169, 59];
 function banner(font, text, stretch, gap) { // rows of booleans
@@ -697,7 +695,7 @@ function buildWish() {
   const low = .325 * grid.y, room = grid.y * .985 - low; // keep to the sky above the bridge
   asciiWish.wishAt.value.set(Math.round(grid.x / 2) + left, Math.round(Math.min(low + Math.max(0, room - height) * (tall ? .62 : .5), grid.y - 1 - height)), width, height);
 }
-function updateWish(t) { showBrand(t); asciiWish.uShow.value = t < WISH_IN ? 0 : t < WISH_OUT ? Math.min(1, (t - WISH_IN) / 1.8) : Math.max(0, 1 - (t - WISH_OUT) / 1.8); }
+function updateWish(t) { asciiWish.uShow.value = t < WISH_IN ? 0 : t < WISH_OUT ? Math.min(1, (t - WISH_IN) / 1.8) : Math.max(0, 1 - (t - WISH_OUT) / 1.8); }
 
 /* ---------- ASCII ----------
    The finished picture is split into character cells. Each cell is compared, in six zones,
@@ -850,6 +848,18 @@ function frame(now) {
 resize();
 window.fireworksSeek = t => { held = t != null; if (held) draw(clock = t); }; // hold one moment; null resumes
 requestAnimationFrame(frame);
+</script>
+<script>
+/* Phones and browsers without 3D graphics get the recorded show instead of an empty sky. */
+addEventListener('load', () => {
+  if (window.fireworksSeek) return;
+  const v = document.createElement('video');
+  Object.assign(v, { muted: true, loop: true, autoplay: true, playsInline: true, poster: 'preview.jpg', src: innerHeight > innerWidth ? 'show-vertical.mp4' : 'show-landscape.mp4' });
+  v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-label', 'Genesis wishes you a Happy New Year 2027');
+  v.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#02040b';
+  document.getElementById('brand').remove(); document.getElementById('sky').replaceWith(v);
+  v.play().catch(() => { v.controls = true; });
+});
 </script>
 </body>
 </html>
